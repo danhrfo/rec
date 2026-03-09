@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Hub — Hyatt Danang</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f2f5;--surface:#fff;--sidebar:#1e2536;--border:#e2e5eb;--text:#1a1f2e;--muted:#6b7280;--blue:#2563eb;--blue-lt:#eff4ff;--green:#16a34a;--green-lt:#f0fdf4;--purple:#7c3aed;--purple-lt:#faf5ff;--font:'Inter',sans-serif}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dvh;display:flex;overflow:hidden;font-size:14px}
+
+/* Sidebar */
+aside{width:220px;background:var(--sidebar);color:#cdd5e0;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:18px 16px 16px;border-bottom:1px solid #2a3148}
+.logo h1{font-size:13px;font-weight:600;color:#fff}
+.logo p{font-size:11px;color:#6b7a9e;margin-top:2px}
+.sec{padding:14px 12px 6px;font-size:10px;font-weight:600;letter-spacing:.08em;color:#4a5578;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:8px 16px;background:none;border:none;color:#b0b8d0;font-family:var(--font);font-size:13px;cursor:pointer;width:100%;text-align:left;transition:background .15s}
+.nav-btn:hover{background:#252c3d;color:#fff}
+.nav-btn.active{background:#2563eb20;color:#6aabff;border-left:2px solid var(--blue)}
+.nav-btn.kb-active{background:#16a34a18;color:#4ade80;border-left:2px solid var(--green)}
+.new-btn{margin:10px 12px;padding:9px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)}
+.new-btn:hover{background:#1d4ed8}
+.sidebar-footer{margin-top:auto;padding:14px 16px;border-top:1px solid #2a3148;font-size:11px;color:#4a5578;line-height:1.6}
+
+/* Main */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Topbar */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h2{font-size:14px;font-weight:600}
+.model-tabs{display:flex;gap:5px}
+.model-tab{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--font);transition:all .15s}
+.model-tab:hover{border-color:#93aef5;color:var(--blue)}
+.model-tab.active{background:var(--blue-lt);border-color:#93aef5;color:var(--blue)}
+
+/* OR model bar */
+#or-bar{background:var(--purple-lt);border-bottom:1px solid #ddd6fe;padding:8px 20px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+#or-bar label{font-size:12px;font-weight:500;color:var(--purple)}
+#or-bar select{padding:4px 10px;border:1px solid #ddd6fe;border-radius:6px;font-size:12.5px;font-family:var(--font);color:var(--purple);background:#fff;outline:none;cursor:pointer;max-width:320px}
+#or-bar a{font-size:11px;color:var(--purple);margin-left:auto}
+
+/* KB bar */
+#kb-bar{background:var(--green-lt);border-bottom:1px solid #bbf7d0;padding:7px 20px;display:none;align-items:center;gap:8px;font-size:12.5px;color:var(--green);flex-shrink:0}
+#kb-bar.on{display:flex}
+#kb-bar strong{font-weight:600}
+#kb-bar button{margin-left:auto;background:none;border:1px solid #86efac;color:var(--green);border-radius:5px;padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:var(--font)}
+
+/* Chat */
+#chat{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+#chat::-webkit-scrollbar{width:4px}
+#chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:8px;color:var(--muted);text-align:center;margin:auto}
+.empty .ico{font-size:32px;margin-bottom:4px}
+.empty h3{font-size:15px;font-weight:500;color:#374151}
+.empty p{font-size:13px;max-width:280px;line-height:1.6}
+
+.msg{display:flex;gap:10px;animation:up .2s ease}
+.msg.user{flex-direction:row-reverse}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.msg.user .av{background:#e0e7ff}
+.msg.ai .av{background:var(--blue-lt)}
+.bubble{padding:11px 15px;border-radius:11px;max-width:760px;line-height:1.65;font-size:13.5px}
+.msg.user .bubble{background:var(--blue);color:#fff;border-top-right-radius:3px}
+.msg.ai .bubble{background:var(--surface);border:1px solid var(--border);border-top-left-radius:3px}
+.email-box{background:#fafbff;border:1px solid #dbe4ff;border-radius:8px;padding:13px 15px;margin-top:8px;font-family:monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;color:#2d3748}
+.copy-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:6px;padding:4px 12px;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--font)}
+.copy-btn:hover{border-color:var(--blue);color:var(--blue)}
+.sys-note{text-align:center;font-size:11.5px;color:var(--muted);padding:2px 0}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+
+/* Footer */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:14px 20px;flex-shrink:0}
+.mode-tabs{display:flex;gap:6px;margin-bottom:8px}
+.mode-tab{padding:4px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--font);transition:all .15s}
+.mode-tab:hover{border-color:#93aef5;color:var(--blue)}
+.mode-tab.active{background:var(--blue-lt);border-color:#93aef5;color:var(--blue)}
+.quick-row{display:flex;gap:8px;margin-bottom:8px}
+.quick-row input{flex:1;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:13px;outline:none;color:var(--text)}
+.quick-row input:focus{border-color:#93aef5}
+.input-box{border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .2s}
+.input-box:focus-within{border-color:#93aef5}
+#input{width:100%;padding:11px 15px;background:none;border:none;outline:none;font-family:var(--font);font-size:13.5px;color:var(--text);resize:none;max-height:160px;overflow-y:auto;line-height:1.5}
+#input::placeholder{color:var(--muted)}
+.input-actions{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#fafbfc;border-top:1px solid var(--border)}
+.drive-row{display:flex;align-items:center;gap:7px}
+.drive-row span{font-size:11.5px;color:var(--muted)}
+.drive-row input{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--font);color:var(--text);background:var(--surface);width:220px;outline:none}
+.drive-row input:focus{border-color:#93aef5}
+.drive-btn{padding:5px 12px;background:var(--green-lt);border:1px solid #86efac;border-radius:6px;font-size:12px;font-weight:500;color:var(--green);cursor:pointer;font-family:var(--font)}
+#send-btn{padding:7px 18px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)}
+#send-btn:disabled{opacity:.4;cursor:default}
+.hint{font-size:11px;color:#9ca3af;margin-top:7px}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo"><h1>✦ AI Hub</h1><p>Hyatt Regency Danang</p></div>
+
+  <div class="sec">Workspace</div>
+  <button class="nav-btn active" id="wb-email" onclick="setWorkspace('email',this)">✉️ Email Assistant</button>
+  <button class="nav-btn" id="wb-general" onclick="setWorkspace('general',this)">💬 General Chat</button>
+
+  <div class="sec">Knowledge Base</div>
+  <button class="nav-btn" id="kb-individual" onclick="loadKB('individual',this)">👤 Individual Guest</button>
+  <button class="nav-btn" id="kb-group" onclick="loadKB('group',this)">👥 Group</button>
+  <button class="nav-btn" id="kb-addinfo" onclick="toggleAddInfo()">✏️ Add Missing Info</button>
+
+  <div class="sec">Session</div>
+  <button class="new-btn" onclick="newChat()">＋ New Conversation</button>
+
+  <div class="sidebar-footer">Jason Tran<br>Resort Experience Manager<br><span id="footer-model" style="color:#6aabff">OpenRouter</span></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h2 id="page-title">✉️ Email Reply Assistant</h2>
+    <div class="model-tabs">
+      <button class="model-tab" data-m="claude" onclick="setModel(this)">Claude</button>
+      <button class="model-tab" data-m="gemini" onclick="setModel(this)">Gemini</button>
+      <button class="model-tab active" data-m="openrouter" onclick="setModel(this)">OpenRouter</button>
+    </div>
+  </div>
+
+  <div id="or-bar">
+    <label>🔀 Model:</label>
+    <select id="or-select">
+      <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash — Free</option>
+      <option value="meta-llama/llama-4-maverick:free">Llama 4 Maverick — Free</option>
+      <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 — Free</option>
+      <option value="mistralai/mistral-small-3.1-24b-instruct:free">Mistral Small 3.1 — Free</option>
+      <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku</option>
+      <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+    </select>
+    <a href="https://openrouter.ai/models" target="_blank">browse all →</a>
+  </div>
+
+  <div id="kb-bar">
+    <span>📎 KB:</span><strong id="kb-name">—</strong>
+    <button onclick="clearKB()">✕</button>
+  </div>
+
+  <!-- Add Info panel -->
+  <div id="addinfo-panel" style="display:none;background:#fffbeb;border-bottom:1px solid #fcd34d;padding:10px 20px;flex-shrink:0">
+    <div style="font-size:12px;font-weight:600;color:#92400e;margin-bottom:7px">✏️ Add info to knowledge base (saved permanently)</div>
+    <div style="display:flex;gap:8px">
+      <textarea id="addinfo-input" rows="2" placeholder="e.g. Racket rental: 150,000 VND/hour&#10;Pool towels: complimentary for in-house guests"
+        style="flex:1;padding:8px;border:1px solid #fcd34d;border-radius:7px;font-family:var(--font);font-size:13px;resize:none;outline:none"></textarea>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <button onclick="saveInfo()" style="padding:6px 14px;background:#d97706;color:#fff;border:none;border-radius:7px;font-size:12.5px;cursor:pointer;font-family:var(--font)">Save</button>
+        <button onclick="toggleAddInfo()" style="padding:6px 14px;background:none;border:1px solid #fcd34d;border-radius:7px;font-size:12.5px;cursor:pointer;color:#92400e;font-family:var(--font)">Cancel</button>
+      </div>
+    </div>
+    <div id="saved-notes-display" style="display:none;margin-top:8px;font-size:12px;color:#78350f;background:#fef3c7;border-radius:6px;padding:8px;white-space:pre-wrap"></div>
+  </div>
+
+  <div id="chat"><div class="empty" id="empty-state">
+    <div class="ico">✉️</div>
+    <h3>Email Reply Assistant</h3>
+    <p>Paste an email or type a question — I'll draft a professional reply for Jason.</p>
+  </div></div>
+
+  <footer>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="mt-full" onclick="setInputMode('full',this)">📧 Full Email</button>
+      <button class="mode-tab" id="mt-quick" onclick="setInputMode('quick',this)">✏️ Quick Question</button>
+    </div>
+    <div id="quick-fields" style="display:none">
+      <div class="quick-row">
+        <input id="q-guest" placeholder="Guest name (optional)">
+        <input id="q-lang" placeholder="Reply language: English / Vietnamese / Korean">
+      </div>
+    </div>
+    <div class="input-box">
+      <textarea id="input" rows="3" placeholder="Paste the email you received here..."></textarea>
+      <div class="input-actions">
+        <div class="drive-row">
+          <span>📂</span>
+          <input id="drive-url" placeholder="Paste Google Docs/Sheets link...">
+          <button class="drive-btn" onclick="loadDrive()">Load</button>
+        </div>
+        <button id="send-btn" onclick="send()">Send ➤</button>
+      </div>
+    </div>
+    <div class="hint">Enter to send · Shift+Enter for new line</div>
+  </footer>
+</main>
+
+<script>
+const API_BASE = 'https://ai.danhrfo.workers.dev';
+// ── State ────────────────────────────────────────────────────
+let model = 'openrouter';
+let workspace = 'email';
+let inputMode = 'full';
+let history = [];
+let kb = { content: '', name: '' };
+let extraNotes = '';
+let busy = false;
+
+const KB_PRESETS = {
+  individual: { id: '1vayBhsguNLtirT3JRVTKCvAdWmCebgjd', label: 'Individual Guest' },
+  group:      { id: '1WUI-sioCZBS4wfssuFbYoyAamNb0ec_U', label: 'Group' }
+};
+
+// ── Init ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadSavedNotes();
+  autoLoad();
+  fetchORModels();
+
+  const input = document.getElementById('input');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  });
+});
+
+async function autoLoad() {
+  await loadKB('individual', document.getElementById('kb-individual'));
+}
+
+// ── Model ────────────────────────────────────────────────────
+function setModel(btn) {
+  model = btn.dataset.m;
+  document.querySelectorAll('.model-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('or-bar').style.display = model === 'openrouter' ? 'flex' : 'none';
+  document.getElementById('footer-model').textContent = btn.textContent;
+  document.getElementById('footer-model').style.color =
+    model === 'claude' ? '#6aabff' : model === 'gemini' ? '#4f9eff' : '#a78bfa';
+}
+
+async function fetchORModels() {
+  try {
+    const r = await fetch(API_BASE+'/api/or-models');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.models?.length) return;
+    const sel = document.getElementById('or-select');
+    sel.innerHTML = '';
+    d.models.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.id; o.textContent = m.name;
+      if (m.id.includes('gemini-2.0-flash')) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch(e) {}
+}
+
+// ── Workspace ────────────────────────────────────────────────
+function setWorkspace(w, btn) {
+  workspace = w;
+  document.querySelectorAll('#wb-email,#wb-general').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('page-title').textContent = w === 'email' ? '✉️ Email Reply Assistant' : '💬 General Chat';
+  newChat();
+}
+
+// ── KB ───────────────────────────────────────────────────────
+async function loadKB(type, btn) {
+  const preset = KB_PRESETS[type];
+  document.querySelectorAll('#kb-individual,#kb-group').forEach(b => b.classList.remove('kb-active'));
+  btn.classList.add('kb-active');
+  const orig = btn.textContent;
+  btn.textContent = '⏳ Loading...'; btn.disabled = true;
+  try {
+    const r = await fetch(API_BASE+'/api/folder', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ folderId: preset.id, label: preset.label })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const d = await r.json();
+    kb.content = d.content; kb.name = d.name;
+    document.getElementById('kb-name').textContent = kb.name;
+    document.getElementById('kb-bar').classList.add('on');
+    note('📂 KB loaded: ' + kb.name + ' (' + d.fileCount + ' files)');
+  } catch(e) {
+    btn.classList.remove('kb-active');
+    note('⚠️ ' + e.message);
+  }
+  btn.textContent = orig; btn.disabled = false;
+}
+
+function clearKB() {
+  kb = { content: '', name: '' };
+  document.getElementById('kb-bar').classList.remove('on');
+  document.querySelectorAll('#kb-individual,#kb-group').forEach(b => b.classList.remove('kb-active'));
+}
+
+async function loadDrive() {
+  const url = document.getElementById('drive-url').value.trim();
+  if (!url) return;
+  note('⏳ Loading Drive document...');
+  try {
+    const r = await fetch(API_BASE+'/api/gdrive', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url })
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const d = await r.json();
+    kb.content = d.content; kb.name = d.name;
+    document.getElementById('kb-name').textContent = kb.name;
+    document.getElementById('kb-bar').classList.add('on');
+    note('📎 Document loaded: ' + kb.name);
+  } catch(e) { note('⚠️ ' + e.message); }
+}
+
+// ── Extra Notes ──────────────────────────────────────────────
+function toggleAddInfo() {
+  const p = document.getElementById('addinfo-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+async function loadSavedNotes() {
+  try {
+    const r = await fetch(API_BASE+'/api/notes', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action: 'get' })
+    });
+    if (r.ok) { const d = await r.json(); extraNotes = d.notes || ''; showNotes(); }
+  } catch(e) {}
+}
+
+async function saveInfo() {
+  const text = document.getElementById('addinfo-input').value.trim();
+  if (!text) return;
+  try {
+    const r = await fetch(API_BASE+'/api/notes', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action: 'append', text })
+    });
+    if (r.ok) { const d = await r.json(); extraNotes = d.notes; showNotes(); document.getElementById('addinfo-input').value = ''; note('✅ Info saved.'); }
+  } catch(e) { note('⚠️ Could not save: ' + e.message); }
+}
+
+function showNotes() {
+  const el = document.getElementById('saved-notes-display');
+  if (extraNotes) { el.textContent = '📋 Saved: ' + extraNotes; el.style.display = 'block'; }
+  else { el.style.display = 'none'; }
+}
+
+// ── Input Mode ───────────────────────────────────────────────
+function setInputMode(m, btn) {
+  inputMode = m;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const input = document.getElementById('input');
+  const qf = document.getElementById('quick-fields');
+  if (m === 'quick') {
+    input.placeholder = "Type the guest's question or request...";
+    qf.style.display = 'block';
+  } else {
+    input.placeholder = 'Paste the email you received here...';
+    qf.style.display = 'none';
+  }
+}
+
+// ── Chat ─────────────────────────────────────────────────────
+function newChat() {
+  history = [];
+  document.getElementById('chat').innerHTML =
+    '<div class="empty" id="empty-state"><div class="ico">' +
+    (workspace === 'email' ? '✉️' : '💬') +
+    '</div><h3>' + (workspace === 'email' ? 'Email Reply Assistant' : 'General Chat') + '</h3>' +
+    '<p>' + (workspace === 'email' ? "Paste an email or type a question — I'll draft a professional reply for Jason." : "Ask anything.") + '</p></div>';
+}
+
+function note(txt) {
+  document.getElementById('empty-state')?.remove();
+  const d = document.createElement('div');
+  d.className = 'sys-note'; d.textContent = txt;
+  document.getElementById('chat').appendChild(d);
+  scrollDown();
+}
+
+function addMsg(role, text) {
+  document.getElementById('empty-state')?.remove();
+  const isEmail = role === 'ai' && /Dear |Best regards|Kind regards|Warm regards|Thank you for/.test(text);
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+  const safe = esc(text);
+  const body = isEmail
+    ? '<div class="email-box">' + safe + '</div><button class="copy-btn" onclick="doCopy(this,this.previousSibling)">📋 Copy</button>'
+    : fmt(text);
+  d.innerHTML = '<div class="av">' + (role === 'user' ? '👤' : '✦') + '</div><div class="bubble">' + body + '</div>';
+  document.getElementById('chat').appendChild(d);
+  scrollDown();
+}
+
+function doCopy(btn, emailBox) {
+  const text = emailBox.textContent || emailBox.innerText;
+  navigator.clipboard.writeText(text).then(() => { btn.textContent = '✓ Copied!'; setTimeout(() => btn.textContent = '📋 Copy', 2000); });
+}
+
+function showTyping() {
+  document.getElementById('empty-state')?.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'typing';
+  d.innerHTML = '<div class="av">✦</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  document.getElementById('chat').appendChild(d);
+  scrollDown();
+}
+
+function scrollDown() { const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight; }
+function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;'); }
+function fmt(t) {
+  t = esc(t);
+
+  t = t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  t = t.replace(/\n/g,'<br>');
+  return t;
+}
+
+// ── Send ─────────────────────────────────────────────────────
+async function send() {
+  if (busy) return;
+  const rawText = document.getElementById('input').value.trim();
+  if (!rawText) return;
+
+  // Build actual message
+  let msgText = rawText;
+  if (inputMode === 'quick') {
+    const guest = document.getElementById('q-guest').value.trim();
+    const lang = document.getElementById('q-lang').value.trim() || 'English';
+    msgText = 'Guest inquiry: ' + rawText;
+    if (guest) msgText += '\\nGuest name: ' + guest;
+    msgText += '\\nPlease reply in: ' + lang + '.\\nDraft a warm, professional email reply on behalf of Jason.';
+  }
+
+  document.getElementById('input').value = '';
+  document.getElementById('input').style.height = 'auto';
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+
+  addMsg('user', rawText);
+  history.push({ role: 'user', content: msgText });
+  showTyping();
+
+  try {
+    const endpoint = API_BASE + (model === 'openrouter' ? '/api/openrouter' : '/api/chat');
+    const orModel = model === 'openrouter' ? document.getElementById('or-select').value : null;
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, orModel, workspace, messages: history, kb: kb.content || null, notes: extraNotes || null })
+    });
+    document.getElementById('typing')?.remove();
+    if (!r.ok) { addMsg('ai', '⚠️ Error: ' + await r.text()); }
+    else {
+      const d = await r.json();
+      addMsg('ai', d.reply);
+      history.push({ role: 'assistant', content: d.reply });
+    }
+  } catch(e) {
+    document.getElementById('typing')?.remove();
+    addMsg('ai', '⚠️ Connection error. Please try again.');
+  }
+
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('input').focus();
+}
+</script>
+</body>
+</html>
