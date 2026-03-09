@@ -134,10 +134,10 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:14px
     <label>🔀 Model:</label>
     <select id="or-select">
       <option value="google/gemini-2.0-flash-001">⭐ Gemini 2.0 Flash — Free</option>
-      <option value="deepseek/deepseek-chat-v3-0324:free">⭐ DeepSeek V3 — Free</option>
-      <option value="meta-llama/llama-4-maverick:free">⭐ Llama 4 Maverick — Free</option>
+      <option value="google/gemini-2.5-pro-exp-03-25:free">⭐ Gemini 2.5 Pro — Free</option>
       <option value="mistralai/mistral-small-3.1-24b-instruct:free">⭐ Mistral Small 3.1 — Free</option>
       <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku</option>
+      <option value="anthropic/claude-3.7-sonnet">Claude 3.7 Sonnet</option>
       <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
     </select>
     <a href="https://openrouter.ai/models" target="_blank">browse all →</a>
@@ -252,7 +252,7 @@ async function fetchORModels() {
     d.models.forEach(m => {
       const o = document.createElement('option');
       o.value = m.id; o.textContent = m.name;
-      if (m.id.includes('gemini-2.0-flash-001')) o.selected = true;
+      if (m.id === 'google/gemini-2.0-flash-001') o.selected = true;
       sel.appendChild(o);
     });
   } catch(e) {}
